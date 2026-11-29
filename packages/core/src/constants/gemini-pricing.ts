@@ -450,17 +450,23 @@ const OFFERED_MODEL_RANK = new Map<string, number>(
     GEMINI_OFFERED_MODEL_ORDER.map((modelId, index) => [modelId, index]),
 );
 
+const OFFERED_MODEL_PREFIXES = [...GEMINI_OFFERED_MODEL_ORDER].sort(
+    (left, right) => right.length - left.length,
+);
+
+const UNLISTED_MODEL_PREFIXES = Object.keys(GEMINI_PRICING.models)
+    .filter((modelId) => !OFFERED_MODEL_RANK.has(modelId))
+    .sort((left, right) => right.length - left.length);
+
 /** True when Google has shut the id down or removed it from new AI Studio selection. */
 export function isUnlistedGeminiModel(model: string): boolean {
     const normalized = normalizeGeminiModelId(model);
-    const offered = [...GEMINI_OFFERED_MODEL_ORDER].sort(
-        (left, right) => right.length - left.length,
-    );
-    if (offered.some((id) => normalized === id || normalized.startsWith(`${id}-`))) {
+    if (OFFERED_MODEL_PREFIXES.some((id) => normalized === id || normalized.startsWith(`${id}-`))) {
         return false;
     }
-    const unlisted = Object.keys(GEMINI_PRICING.models).filter((id) => !OFFERED_MODEL_RANK.has(id));
-    return unlisted.some((id) => normalized === id || normalized.startsWith(`${id}-`));
+    return UNLISTED_MODEL_PREFIXES.some(
+        (id) => normalized === id || normalized.startsWith(`${id}-`),
+    );
 }
 
 /** Built-in Gemini + Gemma rows. Offered models come first; retired rows stay at the end. */
