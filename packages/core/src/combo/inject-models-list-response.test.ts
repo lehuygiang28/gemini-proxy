@@ -123,17 +123,27 @@ describe('injectModelsListResponse', () => {
         expect(parsed.models.some((row) => row.name === 'models/flash-combo')).toBe(true);
     });
 
-    it('keeps a custom retired id and does not invent a retired id absent from catalog and origin', () => {
+    it('drops retired origin and catalog ids and keeps the offered builtin order', () => {
         const actual = injectModelsListResponse({
             apiFormat: 'openai',
-            originBodyText: JSON.stringify({ data: [{ id: 'gemini-3.8-flash', object: 'model' }] }),
+            originBodyText: JSON.stringify({
+                data: [
+                    { id: 'gemini-2.0-flash', object: 'model' },
+                    { id: 'gemini-2.5-flash-lite', object: 'model' },
+                ],
+            }),
             combos: [],
-            catalogIds: ['gemini-2.0-flash'],
-            builtinIds: ['gemini-3.8-flash'],
+            catalogIds: ['gemini-2.5-flash-lite', 'my-alias', 'gemini-2.0-flash'],
+            builtinIds: ['gemini-4-carbon', 'gemini-3.8-flash', 'gemini-2.5-flash-lite'],
             allowedModels: null,
         });
         const parsed = JSON.parse(actual) as { data: Array<{ id: string }> };
-        expect(parsed.data.map((row) => row.id)).toEqual(['gemini-2.0-flash', 'gemini-3.8-flash']);
+        expect(parsed.data.map((row) => row.id)).toEqual([
+            'my-alias',
+            'gemini-4-carbon',
+            'gemini-3.8-flash',
+            'gemini-2.5-flash-lite',
+        ]);
     });
 
     it('allowlists injected OpenAI combos without leaking members', () => {

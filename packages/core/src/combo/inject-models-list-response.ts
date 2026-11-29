@@ -1,4 +1,4 @@
-import { normalizeGeminiModelId } from '../constants/gemini-pricing';
+import { isUnlistedGeminiModel, normalizeGeminiModelId } from '../constants/gemini-pricing';
 import type { ProxyApiFormat } from '../types';
 import type { StoredCombo } from './combo-types';
 import { mergeModelList } from './merge-model-list';
@@ -21,10 +21,17 @@ export function injectModelsListResponse(input: {
         return input.originBodyText;
     }
     const root = parsed as Record<string, unknown>;
-    const googleIds = extractGoogleIds(input.apiFormat, root);
+    const builtinIds = new Set(input.builtinIds.map((id) => normalizeGeminiModelId(id)));
+    const googleIds = extractGoogleIds(input.apiFormat, root).filter(
+        (id) => !isUnlistedGeminiModel(id),
+    );
+    const catalogIds = input.catalogIds.filter((id) => {
+        const normalized = normalizeGeminiModelId(id);
+        return !isUnlistedGeminiModel(normalized) && !builtinIds.has(normalized);
+    });
     const merged = mergeModelList({
         googleIds,
-        catalogIds: input.catalogIds,
+        catalogIds,
         builtinIds: input.builtinIds,
         combos: input.combos,
         allowedModels: input.allowedModels,

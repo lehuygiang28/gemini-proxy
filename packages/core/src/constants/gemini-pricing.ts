@@ -450,9 +450,7 @@ const OFFERED_MODEL_RANK = new Map<string, number>(
     GEMINI_OFFERED_MODEL_ORDER.map((modelId, index) => [modelId, index]),
 );
 
-const OFFERED_MODEL_PREFIXES = [...GEMINI_OFFERED_MODEL_ORDER].sort(
-    (left, right) => right.length - left.length,
-);
+const OFFERED_MODEL_IDS = new Set<string>(GEMINI_OFFERED_MODEL_ORDER);
 
 const UNLISTED_MODEL_PREFIXES = Object.keys(GEMINI_PRICING.models)
     .filter((modelId) => !OFFERED_MODEL_RANK.has(modelId))
@@ -461,7 +459,7 @@ const UNLISTED_MODEL_PREFIXES = Object.keys(GEMINI_PRICING.models)
 /** True when Google has shut the id down or removed it from new AI Studio selection. */
 export function isUnlistedGeminiModel(model: string): boolean {
     const normalized = normalizeGeminiModelId(model);
-    if (OFFERED_MODEL_PREFIXES.some((id) => normalized === id || normalized.startsWith(`${id}-`))) {
+    if (OFFERED_MODEL_IDS.has(normalized)) {
         return false;
     }
     return UNLISTED_MODEL_PREFIXES.some(

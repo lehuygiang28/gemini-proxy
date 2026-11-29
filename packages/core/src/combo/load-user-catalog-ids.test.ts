@@ -4,15 +4,14 @@ import type { Database } from '@gemini-proxy/database';
 import { loadUserCatalogIds, visibleCatalogModelIds } from './load-user-catalog-ids';
 
 describe('visibleCatalogModelIds', () => {
-    it('drops stale google_live rows for models Google removed and keeps custom rows', () => {
+    it('keeps unrelated custom ids and drops retired Gemini ids from every source', () => {
         const actual = visibleCatalogModelIds([
             { model_id: 'gemini-2.0-flash', source: 'google_live' },
-            { model_id: 'gemini-2.5-flash', source: 'google_live' },
             { model_id: 'gemini-3.8-flash', source: 'google_live' },
             { model_id: 'gemini-2.0-flash', source: 'custom' },
             { model_id: 'my-alias', source: 'custom' },
         ]);
-        expect(actual).toEqual(['gemini-3.8-flash', 'gemini-2.0-flash', 'my-alias']);
+        expect(actual).toEqual(['my-alias']);
     });
 });
 
@@ -31,6 +30,7 @@ describe('loadUserCatalogIds', () => {
                                     { model_id: 'gemini-2.0-flash', source: 'google_live' },
                                     { model_id: 'gemini-3.8-flash', source: 'google_live' },
                                     { model_id: 'gemini-2.0-flash', source: 'custom' },
+                                    { model_id: 'my-alias', source: 'custom' },
                                 ],
                                 error: null,
                             }),
@@ -41,6 +41,6 @@ describe('loadUserCatalogIds', () => {
         } as unknown as SupabaseClient<Database>;
         const actual = await loadUserCatalogIds(supabase, 'user-1');
         expect(selected).toEqual(['model_id, source']);
-        expect(actual).toEqual(['gemini-3.8-flash', 'gemini-2.0-flash']);
+        expect(actual).toEqual(['my-alias']);
     });
 });

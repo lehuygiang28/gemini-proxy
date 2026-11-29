@@ -179,6 +179,7 @@ describe('resolveGeminiPricing', () => {
         expect(isUnlistedGeminiModel('gemini-2.5-flash-lite')).toBe(false);
         expect(isUnlistedGeminiModel('gemini-2.0-flash-001')).toBe(true);
         expect(isUnlistedGeminiModel('gemini-2.5-flash-preview-09-2025')).toBe(true);
+        expect(isUnlistedGeminiModel('gemini-2.5-flash-lite-preview-09-2025')).toBe(true);
         expect(listBuiltinModelPricingRows().map((row) => row.modelId)).toContain(
             'gemini-2.0-flash',
         );
