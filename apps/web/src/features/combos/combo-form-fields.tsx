@@ -21,7 +21,8 @@ import { fillComboPreset, type ComboPresetKind } from '@/features/models/fill-co
 import { useModelCatalog } from '@/features/models/use-model-catalog';
 
 /** Holds the models array without mounting Select, whose meta compare warns in dev. */
-function ModelsFieldValue(_props: { value?: string[] }) {
+function ModelsFieldValue(props: { value?: string[] }): null {
+    void props.value;
     return null;
 }
 
