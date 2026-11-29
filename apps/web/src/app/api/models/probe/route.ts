@@ -21,9 +21,6 @@ export async function POST(request: Request): Promise<Response> {
     if (!user) {
         return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
     }
-    if (!consumeModelProbeRateLimit(user.id)) {
-        return NextResponse.json({ ok: false, error: 'rate_limited' }, { status: 429 });
-    }
     let parsedBody: unknown;
     try {
         parsedBody = await request.json();
@@ -39,6 +36,9 @@ export async function POST(request: Request): Promise<Response> {
     const modelId = normalizeGeminiModelId(rawModel);
     if (!modelId) {
         return NextResponse.json({ ok: false, error: 'model_required' }, { status: 400 });
+    }
+    if (!consumeModelProbeRateLimit(user.id)) {
+        return NextResponse.json({ ok: false, error: 'rate_limited' }, { status: 429 });
     }
     const apiKeyId = body.apiKeyId?.trim() ? body.apiKeyId.trim() : undefined;
     const result = await probeModelForUser({
@@ -56,9 +56,11 @@ export async function POST(request: Request): Promise<Response> {
                 ok: false,
                 error: result.message,
                 status: 'status' in result ? result.status : undefined,
+                keyName: 'keyName' in result ? result.keyName : undefined,
+                tried: result.tried,
             },
             { status },
         );
     }
-    return NextResponse.json({ ok: true, model: modelId });
+    return NextResponse.json({ ok: true, model: modelId, keyName: result.keyName });
 }

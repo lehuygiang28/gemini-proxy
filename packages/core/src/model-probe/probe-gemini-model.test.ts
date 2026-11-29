@@ -46,6 +46,42 @@ describe('probeGeminiModel', () => {
         });
     });
 
+    it('redacts the api key from an upstream message', async () => {
+        const fetchImpl = vi.fn(
+            async () =>
+                new Response(
+                    JSON.stringify({
+                        error: { message: 'rejected AIzaSyTEST in request' },
+                    }),
+                    { status: 400 },
+                ),
+        );
+        const actual = await probeGeminiModel({
+            apiKeyValue: 'AIzaSyTEST',
+            modelId: 'gemini-2.0-flash',
+            fetchImpl,
+        });
+        expect(actual).toEqual({
+            ok: false,
+            status: 400,
+            message: 'rejected [redacted] in request',
+        });
+    });
+
+    it('reports a timeout when the request is aborted', async () => {
+        const fetchImpl = vi.fn(async () => {
+            const error = new Error('aborted');
+            error.name = 'AbortError';
+            throw error;
+        });
+        const actual = await probeGeminiModel({
+            apiKeyValue: 'AIzaSyTEST',
+            modelId: 'gemini-2.0-flash',
+            fetchImpl,
+        });
+        expect(actual).toEqual({ ok: false, message: 'upstream_timeout' });
+    });
+
     it('rejects non-https gemini base urls', async () => {
         const actual = await probeGeminiModel({
             apiKeyValue: 'AIzaSyTEST',

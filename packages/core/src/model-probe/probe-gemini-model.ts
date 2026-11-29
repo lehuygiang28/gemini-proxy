@@ -1,8 +1,13 @@
 import { normalizeGeminiModelId } from '../constants/gemini-pricing';
+import { sanitizeProbeErrorMessage } from './sanitize-probe-error';
 
 export const GEMINI_MODEL_PROBE_MESSAGE = 'hi';
 
 export const DEFAULT_GEMINI_PROBE_MODEL = 'gemini-2.0-flash';
+
+export const GEMINI_MODEL_PROBE_TIMEOUT_MS = 20_000;
+
+export const GEMINI_MODEL_PROBE_KEY_LIMIT = 3;
 
 export type ProbeGeminiModelResult =
     | { readonly ok: true }
@@ -35,11 +40,16 @@ function extractErrorMessage(body: unknown, fallback: string): string {
     return fallback;
 }
 
+function isAbortError(error: unknown): boolean {
+    return error instanceof Error && error.name === 'AbortError';
+}
+
 export async function probeGeminiModel(input: {
     readonly apiKeyValue: string;
     readonly modelId: string;
     readonly geminiBaseUrl?: string;
     readonly fetchImpl?: typeof fetch;
+    readonly timeoutMs?: number;
 }): Promise<ProbeGeminiModelResult> {
     const fetchImpl = input.fetchImpl ?? fetch;
     const base = (input.geminiBaseUrl ?? 'https://generativelanguage.googleapis.com/').replace(
@@ -54,6 +64,7 @@ export async function probeGeminiModel(input: {
         return { ok: false, message: 'model_required' };
     }
     const url = `${base}v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const timeoutMs = input.timeoutMs ?? GEMINI_MODEL_PROBE_TIMEOUT_MS;
     let response: Response;
     try {
         response = await fetchImpl(
@@ -72,9 +83,13 @@ export async function probeGeminiModel(input: {
                     ],
                 }),
                 redirect: 'error',
+                signal: AbortSignal.timeout(timeoutMs),
             }),
         );
-    } catch {
+    } catch (error) {
+        if (isAbortError(error)) {
+            return { ok: false, message: 'upstream_timeout' };
+        }
         return { ok: false, message: 'network_error' };
     }
     if (response.ok) {
@@ -89,6 +104,9 @@ export async function probeGeminiModel(input: {
     return {
         ok: false,
         status: response.status,
-        message: extractErrorMessage(body, `upstream_${response.status}`),
+        message: sanitizeProbeErrorMessage(
+            extractErrorMessage(body, `upstream_${response.status}`),
+            [input.apiKeyValue],
+        ),
     };
 }

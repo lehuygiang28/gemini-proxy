@@ -9,6 +9,7 @@ const KNOWN_ERROR_KEYS: Record<string, string> = {
     network_error: 'modelProbe.errors.networkError',
     probe_failed: 'modelProbe.errors.probeFailed',
     invalid_gemini_base_url: 'modelProbe.errors.invalidGeminiBase',
+    upstream_timeout: 'modelProbe.errors.upstreamTimeout',
 };
 
 export function formatModelProbeErrorMessage(

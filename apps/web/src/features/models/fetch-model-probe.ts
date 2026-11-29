@@ -1,6 +1,12 @@
 export type ModelProbeResponse =
-    | { readonly ok: true; readonly model: string }
-    | { readonly ok: false; readonly error: string; readonly status?: number };
+    | { readonly ok: true; readonly model: string; readonly keyName?: string }
+    | {
+          readonly ok: false;
+          readonly error: string;
+          readonly status?: number;
+          readonly keyName?: string;
+          readonly tried?: number;
+      };
 
 export async function fetchModelProbe(input: {
     readonly model: string;
@@ -26,23 +32,22 @@ export async function fetchModelProbe(input: {
         model?: string;
         error?: string;
         status?: number;
+        keyName?: string;
+        tried?: number;
     };
     try {
-        body = (await response.json()) as {
-            ok?: boolean;
-            model?: string;
-            error?: string;
-            status?: number;
-        };
+        body = (await response.json()) as typeof body;
     } catch {
         return { ok: false, error: 'probe_failed' };
     }
     if (response.ok && body.ok && body.model) {
-        return { ok: true, model: body.model };
+        return { ok: true, model: body.model, keyName: body.keyName };
     }
     return {
         ok: false,
         error: body.error ?? 'probe_failed',
         status: body.status,
+        keyName: body.keyName,
+        tried: body.tried,
     };
 }

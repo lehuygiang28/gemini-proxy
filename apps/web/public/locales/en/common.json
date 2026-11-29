@@ -811,8 +811,10 @@
     "modelProbe": {
         "test": "Test",
         "success": "OK",
+        "successWithKey": "OK · {key}",
+        "triedKeys": "Tried {count} keys",
         "failed": "Failed",
-        "inactiveHint": "Tests this key directly; inactive keys are not used by the proxy pool",
+        "inactiveHint": "Tests this key directly. Inactive keys stay out of the proxy pool.",
         "errors": {
             "unauthorized": "Sign in required",
             "invalidJson": "Invalid request body",
@@ -823,7 +825,8 @@
             "rateLimited": "Too many probes — wait a moment",
             "networkError": "Network error",
             "probeFailed": "Probe failed",
-            "invalidGeminiBase": "Invalid Gemini API base URL"
+            "invalidGeminiBase": "Invalid Gemini API base URL",
+            "upstreamTimeout": "Timed out waiting for the model"
         }
     },
     "picker": {

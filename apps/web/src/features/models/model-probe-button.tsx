@@ -5,11 +5,11 @@ import { Button, Tooltip, Typography } from 'antd';
 import { CheckCircleOutlined, CloseCircleOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import { useTranslation } from '@refinedev/core';
 import { fetchModelProbe } from './fetch-model-probe';
-import { formatModelProbeErrorMessage } from './format-model-probe-error';
+import { formatProbeStatusLabel } from './format-probe-status-label';
 
 type ProbeState = 'idle' | 'loading' | 'success' | 'error';
 
-const ERROR_TEXT_MAX = 120;
+const ERROR_TEXT_MAX = 160;
 
 export function ModelProbeButton(props: {
     readonly model: string;
@@ -19,48 +19,51 @@ export function ModelProbeButton(props: {
 }) {
     const { translate } = useTranslation();
     const [state, setState] = useState<ProbeState>('idle');
-    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const [statusText, setStatusText] = useState<string | null>(null);
 
     const handleProbe = async () => {
+        if (state === 'loading') {
+            return;
+        }
         setState('loading');
-        setErrorMessage(null);
+        setStatusText(null);
         try {
             const result = await fetchModelProbe({
                 model: props.model,
                 apiKeyId: props.apiKeyId,
             });
-            if (result.ok === true) {
-                setState('success');
-                return;
-            }
-            setState('error');
-            let message = formatModelProbeErrorMessage(result.error, translate);
-            if (result.status) {
-                message = `${message} (HTTP ${result.status})`;
-            }
-            setErrorMessage(message);
+            const label = formatProbeStatusLabel({
+                ok: result.ok === true,
+                keyName: result.keyName,
+                error: result.ok === true ? undefined : result.error,
+                status: result.ok === true ? undefined : result.status,
+                tried: result.ok === true ? undefined : result.tried,
+                translate,
+            });
+            setStatusText(label);
+            setState(result.ok === true ? 'success' : 'error');
         } catch (error) {
             setState('error');
-            setErrorMessage(
+            setStatusText(
                 error instanceof Error ? error.message : translate('modelProbe.errors.probeFailed'),
             );
         }
     };
 
-    const errorLabel =
-        errorMessage && errorMessage.length > ERROR_TEXT_MAX
-            ? `${errorMessage.slice(0, ERROR_TEXT_MAX)}…`
-            : errorMessage;
+    const visibleText =
+        statusText && statusText.length > ERROR_TEXT_MAX
+            ? `${statusText.slice(0, ERROR_TEXT_MAX)}…`
+            : statusText;
 
     const statusNode =
-        state === 'success' ? (
+        state === 'success' && visibleText ? (
             <Typography.Text type="success">
-                <CheckCircleOutlined /> {translate('modelProbe.success')}
+                <CheckCircleOutlined /> {visibleText}
             </Typography.Text>
-        ) : state === 'error' && errorLabel ? (
-            <Tooltip title={errorMessage !== errorLabel ? errorMessage : undefined}>
-                <Typography.Text type="danger" style={{ maxWidth: 360 }}>
-                    <CloseCircleOutlined /> {errorLabel}
+        ) : state === 'error' && visibleText ? (
+            <Tooltip title={statusText !== visibleText ? statusText : undefined}>
+                <Typography.Text type="danger" style={{ maxWidth: 420 }}>
+                    <CloseCircleOutlined /> {visibleText}
                 </Typography.Text>
             </Tooltip>
         ) : null;
@@ -71,7 +74,7 @@ export function ModelProbeButton(props: {
                 size={props.size ?? 'small'}
                 icon={<ThunderboltOutlined />}
                 loading={state === 'loading'}
-                disabled={props.disabled}
+                disabled={props.disabled || state === 'loading'}
                 onClick={() => void handleProbe()}
             >
                 {translate('modelProbe.test')}
