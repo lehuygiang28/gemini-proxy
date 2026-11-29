@@ -180,6 +180,15 @@ describe('resolveGeminiPricing', () => {
         expect(isUnlistedGeminiModel('gemini-2.0-flash-001')).toBe(true);
         expect(isUnlistedGeminiModel('gemini-2.5-flash-preview-09-2025')).toBe(true);
         expect(isUnlistedGeminiModel('gemini-2.5-flash-lite-preview-09-2025')).toBe(true);
+        expect(isUnlistedGeminiModel('gemini-2.5-computer-use-preview-10-2025')).toBe(true);
+        expect(isUnlistedGeminiModel('gemini-2.5-flash-preview-tts')).toBe(false);
+        expect(isUnlistedGeminiModel('gemini-2.5-flash-image')).toBe(false);
+        expect(isUnlistedGeminiModel('gemini-2.5-flash-native-audio-preview-12-2025')).toBe(false);
+        expect(isUnlistedGeminiModel('gemini-2.5-pro-preview-tts')).toBe(false);
+        expect(isUnlistedGeminiModel('gemini-3.1-flash-lite')).toBe(false);
+        expect(isUnlistedGeminiModel('gemini-3.1-flash-lite-preview')).toBe(true);
+        expect(isUnlistedGeminiModel('gemini-3-pro-preview')).toBe(true);
+        expect(isUnlistedGeminiModel('gemini-3-pro-image')).toBe(false);
         expect(listBuiltinModelPricingRows().map((row) => row.modelId)).toContain(
             'gemini-2.0-flash',
         );

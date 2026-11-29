@@ -4,14 +4,20 @@ import type { Database } from '@gemini-proxy/database';
 import { loadUserCatalogIds, visibleCatalogModelIds } from './load-user-catalog-ids';
 
 describe('visibleCatalogModelIds', () => {
-    it('keeps unrelated custom ids and drops retired Gemini ids from every source', () => {
+    it('keeps custom rows and non-retired google_live rows', () => {
         const actual = visibleCatalogModelIds([
             { model_id: 'gemini-2.0-flash', source: 'google_live' },
             { model_id: 'gemini-3.8-flash', source: 'google_live' },
+            { model_id: 'gemini-3.8-flash-tts', source: 'google_live' },
             { model_id: 'gemini-2.0-flash', source: 'custom' },
             { model_id: 'my-alias', source: 'custom' },
         ]);
-        expect(actual).toEqual(['my-alias']);
+        expect(actual).toEqual([
+            'gemini-3.8-flash',
+            'gemini-3.8-flash-tts',
+            'gemini-2.0-flash',
+            'my-alias',
+        ]);
     });
 });
 
@@ -29,6 +35,7 @@ describe('loadUserCatalogIds', () => {
                                 data: [
                                     { model_id: 'gemini-2.0-flash', source: 'google_live' },
                                     { model_id: 'gemini-3.8-flash', source: 'google_live' },
+                                    { model_id: 'gemini-3.8-flash-tts', source: 'google_live' },
                                     { model_id: 'gemini-2.0-flash', source: 'custom' },
                                     { model_id: 'my-alias', source: 'custom' },
                                 ],
@@ -41,6 +48,11 @@ describe('loadUserCatalogIds', () => {
         } as unknown as SupabaseClient<Database>;
         const actual = await loadUserCatalogIds(supabase, 'user-1');
         expect(selected).toEqual(['model_id, source']);
-        expect(actual).toEqual(['my-alias']);
+        expect(actual).toEqual([
+            'gemini-3.8-flash',
+            'gemini-3.8-flash-tts',
+            'gemini-2.0-flash',
+            'my-alias',
+        ]);
     });
 });

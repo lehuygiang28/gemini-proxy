@@ -73,8 +73,7 @@ export function useModelCatalog(mode: PickerModelMode): {
         () =>
             (catalogResult?.data ?? [])
                 .filter((row) => row.source === 'custom')
-                .map((row) => row.model_id)
-                .filter((modelId) => !isUnlistedGeminiModel(modelId)),
+                .map((row) => row.model_id),
         [catalogResult?.data],
     );
     const lastGoogleSyncAt = useMemo(() => {

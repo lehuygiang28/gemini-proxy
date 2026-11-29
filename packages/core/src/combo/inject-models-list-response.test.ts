@@ -123,13 +123,14 @@ describe('injectModelsListResponse', () => {
         expect(parsed.models.some((row) => row.name === 'models/flash-combo')).toBe(true);
     });
 
-    it('drops retired origin and catalog ids and keeps the offered builtin order', () => {
+    it('drops retired origin ids, keeps catalog rows, and preserves offered builtin order', () => {
         const actual = injectModelsListResponse({
             apiFormat: 'openai',
             originBodyText: JSON.stringify({
                 data: [
                     { id: 'gemini-2.0-flash', object: 'model' },
                     { id: 'gemini-2.5-flash-lite', object: 'model' },
+                    { id: 'gemini-2.5-flash-preview-tts', object: 'model' },
                 ],
             }),
             combos: [],
@@ -140,9 +141,11 @@ describe('injectModelsListResponse', () => {
         const parsed = JSON.parse(actual) as { data: Array<{ id: string }> };
         expect(parsed.data.map((row) => row.id)).toEqual([
             'my-alias',
+            'gemini-2.0-flash',
             'gemini-4-carbon',
             'gemini-3.8-flash',
             'gemini-2.5-flash-lite',
+            'gemini-2.5-flash-preview-tts',
         ]);
     });
 

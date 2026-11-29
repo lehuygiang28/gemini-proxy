@@ -452,9 +452,30 @@ const OFFERED_MODEL_RANK = new Map<string, number>(
 
 const OFFERED_MODEL_IDS = new Set<string>(GEMINI_OFFERED_MODEL_ORDER);
 
+/**
+ * Still on https://ai.google.dev/gemini-api/docs/models, but their id starts
+ * with a retired text model (`gemini-2.5-flash`, `gemini-2.5-pro`).
+ */
+const STILL_SERVED_SPECIALIZED_PREFIXES = [
+    'gemini-2.5-flash-native-audio',
+    'gemini-2.5-flash-preview-tts',
+    'gemini-2.5-pro-preview-tts',
+    'gemini-2.5-flash-image',
+];
+
+/**
+ * Shut down on the models page and absent from `GEMINI_PRICING.models`,
+ * so the priced-prefix list cannot see them. `gemini-3.1-flash-lite` stays offered.
+ */
+const SHUT_DOWN_MODEL_PREFIXES = ['gemini-3.1-flash-lite-preview', 'gemini-3-pro-preview'];
+
 const UNLISTED_MODEL_PREFIXES = Object.keys(GEMINI_PRICING.models)
     .filter((modelId) => !OFFERED_MODEL_RANK.has(modelId))
     .sort((left, right) => right.length - left.length);
+
+function matchesModelPrefix(normalized: string, id: string): boolean {
+    return normalized === id || normalized.startsWith(`${id}-`);
+}
 
 /** True when Google has shut the id down or removed it from new AI Studio selection. */
 export function isUnlistedGeminiModel(model: string): boolean {
@@ -462,9 +483,13 @@ export function isUnlistedGeminiModel(model: string): boolean {
     if (OFFERED_MODEL_IDS.has(normalized)) {
         return false;
     }
-    return UNLISTED_MODEL_PREFIXES.some(
-        (id) => normalized === id || normalized.startsWith(`${id}-`),
-    );
+    if (STILL_SERVED_SPECIALIZED_PREFIXES.some((id) => matchesModelPrefix(normalized, id))) {
+        return false;
+    }
+    if (SHUT_DOWN_MODEL_PREFIXES.some((id) => matchesModelPrefix(normalized, id))) {
+        return true;
+    }
+    return UNLISTED_MODEL_PREFIXES.some((id) => matchesModelPrefix(normalized, id));
 }
 
 /** Built-in Gemini + Gemma rows. Offered models come first; retired rows stay at the end. */

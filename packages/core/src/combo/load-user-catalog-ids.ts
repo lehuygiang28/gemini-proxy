@@ -7,10 +7,14 @@ type CatalogModelRow = {
     readonly source: string;
 };
 
-/** Custom rows that are not a retired Gemini id. Live copies come from the upstream list. */
+/** Custom rows stay. Synced Google rows stay only while Google still serves that id. */
 export function visibleCatalogModelIds(rows: readonly CatalogModelRow[]): string[] {
     return rows
-        .filter((row) => row.source === 'custom' && !isUnlistedGeminiModel(row.model_id))
+        .filter(
+            (row) =>
+                row.source === 'custom' ||
+                (row.source === 'google_live' && !isUnlistedGeminiModel(row.model_id)),
+        )
         .map((row) => row.model_id);
 }
 

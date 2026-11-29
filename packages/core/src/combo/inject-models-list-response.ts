@@ -25,10 +25,7 @@ export function injectModelsListResponse(input: {
     const googleIds = extractGoogleIds(input.apiFormat, root).filter(
         (id) => !isUnlistedGeminiModel(id),
     );
-    const catalogIds = input.catalogIds.filter((id) => {
-        const normalized = normalizeGeminiModelId(id);
-        return !isUnlistedGeminiModel(normalized) && !builtinIds.has(normalized);
-    });
+    const catalogIds = input.catalogIds.filter((id) => !builtinIds.has(normalizeGeminiModelId(id)));
     const merged = mergeModelList({
         googleIds,
         catalogIds,
