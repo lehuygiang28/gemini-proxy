@@ -73,7 +73,7 @@ export function ModelPicker(props: ModelPickerProps) {
             }}
             placeholder={translate('picker.placeholder')}
             style={{ width: '100%' }}
-            dropdownRender={(menu) => (
+            popupRender={(menu) => (
                 <>
                     {menu}
                     <PickerFooter
@@ -118,7 +118,7 @@ export function ModelTagsPicker(props: ModelTagsPickerProps) {
             }}
             placeholder={translate('picker.placeholder')}
             style={{ width: '100%' }}
-            dropdownRender={(menu) => (
+            popupRender={(menu) => (
                 <>
                     {menu}
                     <PickerFooter lastGoogleSyncAt={catalog.lastGoogleSyncAt} />

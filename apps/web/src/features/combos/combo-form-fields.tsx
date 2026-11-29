@@ -8,7 +8,6 @@ import {
     Input,
     InputNumber,
     Segmented,
-    Select,
     Space,
     Switch,
     Typography,
@@ -20,6 +19,11 @@ import { ModelPicker, SourceTag } from '@/features/models/model-picker';
 import { ModelProbeButton } from '@/features/models/model-probe-button';
 import { fillComboPreset, type ComboPresetKind } from '@/features/models/fill-combo-preset';
 import { useModelCatalog } from '@/features/models/use-model-catalog';
+
+/** Holds the models array without mounting Select, whose meta compare warns in dev. */
+function ModelsFieldValue(_props: { value?: string[] }) {
+    return null;
+}
 
 type ComboFormValues = {
     name: string;
@@ -45,7 +49,7 @@ export function ComboFormFields(props: { isCreate: boolean; globalStrategy: stri
         if (!modelId || models.includes(modelId)) {
             return;
         }
-        form.setFieldValue('models', [...models, modelId]);
+        form.setFieldsValue({ models: [...models, modelId] });
     };
 
     const handleMoveModel = (index: number, delta: number) => {
@@ -56,22 +60,22 @@ export function ComboFormFields(props: { isCreate: boolean; globalStrategy: stri
         }
         const [row] = next.splice(index, 1);
         next.splice(target, 0, row!);
-        form.setFieldValue('models', next);
+        form.setFieldsValue({ models: next });
     };
 
     const handleRemoveModel = (index: number) => {
-        form.setFieldValue(
-            'models',
-            models.filter((_modelId, modelIndex) => modelIndex !== index),
-        );
+        form.setFieldsValue({
+            models: models.filter((_modelId, modelIndex) => modelIndex !== index),
+        });
     };
 
     const handleFillPreset = (kind: ComboPresetKind) => {
         const preset = fillComboPreset(kind, availableIds);
-        form.setFieldValue('models', preset.models);
-        if (!form.getFieldValue('name')) {
-            form.setFieldValue('name', preset.name);
-        }
+        const currentName = form.getFieldValue('name');
+        form.setFieldsValue({
+            models: [...preset.models],
+            ...(currentName ? {} : { name: preset.name }),
+        });
     };
 
     return (
@@ -84,7 +88,9 @@ export function ComboFormFields(props: { isCreate: boolean; globalStrategy: stri
             >
                 <Input
                     onBlur={(event) => {
-                        form.setFieldValue('name', normalizeGeminiModelId(event.target.value));
+                        form.setFieldsValue({
+                            name: normalizeGeminiModelId(event.target.value),
+                        });
                     }}
                 />
             </Form.Item>
@@ -129,7 +135,7 @@ export function ComboFormFields(props: { isCreate: boolean; globalStrategy: stri
                     ]}
                     hidden
                 >
-                    <Select mode="multiple" />
+                    <ModelsFieldValue />
                 </Form.Item>
                 {models.map((modelId, index) => {
                     const entry = entries.find((item) => item.id === modelId);
@@ -179,11 +185,13 @@ export function ComboFormFields(props: { isCreate: boolean; globalStrategy: stri
                 <Switch
                     onChange={(checked) => {
                         if (checked && !form.getFieldValue('strategy')) {
-                            form.setFieldValue('strategy', props.globalStrategy);
+                            form.setFieldsValue({ strategy: props.globalStrategy });
                         }
                         if (!checked) {
-                            form.setFieldValue('strategy', null);
-                            form.setFieldValue('stick_after_successes', null);
+                            form.setFieldsValue({
+                                strategy: null,
+                                stick_after_successes: null,
+                            });
                         }
                     }}
                 />
