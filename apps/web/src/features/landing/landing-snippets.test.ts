@@ -76,20 +76,23 @@ describe('getLandingSnippet', () => {
         expect(actual?.prismLanguage).toBe('typescript');
         expect(actual?.code).toContain("import { GoogleGenAI } from '@google/genai'");
         expect(actual?.code).toContain(`baseUrl: '${BASE}'`);
-        expect(actual?.code).toContain('gemini-3.7-flash');
+        expect(actual?.code).toContain('gemini-3.8-flash');
         expect(actual?.code).not.toContain('your-proxy-endpoint');
     });
 
-    it('uses catalog model ids from 3.7, 3.6, 3.5, and gemma-4 across snippets', () => {
+    it('uses current catalog model ids across snippets', () => {
         const codes = CLIENTS.flatMap((client) =>
             listLandingLanguages(client).map(
                 (language) => getLandingSnippet({ client, language, origin: ORIGIN })?.code ?? '',
             ),
         );
         const joined = codes.join('\n');
-        expect(joined).toContain('gemini-3.7-flash');
+        expect(joined).toContain('gemini-3.8-flash');
         expect(joined).toContain('gemini-3.6-flash');
-        expect(joined).toContain('gemini-3.5-flash');
+        expect(joined).toContain('gemini-3.5-flash-lite');
+        expect(joined).not.toContain('gemini-3.7-flash');
+        expect(joined).not.toContain('gemini-3.5-flash"');
+        expect(joined).not.toContain("gemini-3.5-flash'");
         expect(joined).toContain('gemma-4-31b-it');
         expect(joined).not.toMatch(/gemini-2\./);
     });

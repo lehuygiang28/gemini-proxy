@@ -22,7 +22,7 @@ const client = new OpenAI({
 });
 
 const res = await client.chat.completions.create({
-  model: 'gemini-2.5-flash',
+  model: 'gemini-3.8-flash',
   messages: [{ role: 'user', content: 'Hello' }],
 });
 console.log(res.choices[0]?.message?.content);`,
@@ -34,15 +34,15 @@ const ai = new GoogleGenAI({
 });
 
 const res = await ai.models.generateContent({
-  model: 'gemini-2.0-flash',
+  model: 'gemini-3.8-flash',
   contents: 'Hello',
 });
 console.log(res.text);`,
         'curl-openai': `curl -s '${openaiBase}/v1/chat/completions' \\
   -H 'Authorization: Bearer ${safeKey}' \\
   -H 'Content-Type: application/json' \\
-  -d '{"model":"gemini-2.5-flash","messages":[{"role":"user","content":"Hello"}]}'`,
-        'curl-gemini': `curl -s '${geminiBase}/v1beta/models/gemini-2.0-flash:generateContent' \\
+  -d '{"model":"gemini-3.8-flash","messages":[{"role":"user","content":"Hello"}]}'`,
+        'curl-gemini': `curl -s '${geminiBase}/v1beta/models/gemini-3.8-flash:generateContent' \\
   -H 'x-goog-api-key: ${safeKey}' \\
   -H 'Content-Type: application/json' \\
   -d '{"contents":[{"parts":[{"text":"Hello"}]}]}'`,

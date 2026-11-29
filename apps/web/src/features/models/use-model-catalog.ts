@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { useList } from '@refinedev/core';
-import { listBuiltinModelPricingRows } from '@gemini-proxy/pricing';
+import { isUnlistedGeminiModel, listOfferedBuiltinModelPricingRows } from '@gemini-proxy/pricing';
 import type { StoredCombo } from '@gemini-proxy/core';
 import type { Tables } from '@gemini-proxy/database';
 import {
@@ -32,7 +32,10 @@ export function useModelCatalog(mode: PickerModelMode): {
     builtinIds: string[];
     lastGoogleSyncAt: string | null;
 } {
-    const builtinIds = useMemo(() => listBuiltinModelPricingRows().map((row) => row.modelId), []);
+    const builtinIds = useMemo(
+        () => listOfferedBuiltinModelPricingRows().map((row) => row.modelId),
+        [],
+    );
     const { result: comboResult } = useList<ComboRow>({
         resource: 'model_combos',
         pagination: { currentPage: 1, pageSize: 500 },
@@ -62,7 +65,8 @@ export function useModelCatalog(mode: PickerModelMode): {
         () =>
             (catalogResult?.data ?? [])
                 .filter((row) => row.source === 'google_live')
-                .map((row) => row.model_id),
+                .map((row) => row.model_id)
+                .filter((modelId) => !isUnlistedGeminiModel(modelId)),
         [catalogResult?.data],
     );
     const catalogIds = useMemo(

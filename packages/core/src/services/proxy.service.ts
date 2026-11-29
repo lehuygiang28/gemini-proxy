@@ -33,7 +33,7 @@ import { upsertComboStickState } from '../combo/upsert-combo-stick-state';
 import { injectModelsListResponse } from '../combo/inject-models-list-response';
 import { isModelsListRequest } from '../combo/is-models-list-request';
 import { loadUserCatalogIds } from '../combo/load-user-catalog-ids';
-import { listBuiltinModelPricingRows } from '../constants/gemini-pricing';
+import { listOfferedBuiltinModelPricingRows } from '../constants/gemini-pricing';
 import type { ComboAttempt, ResolvedCombo } from '../combo/combo-types';
 
 // ===== INTERFACES =====
@@ -1086,7 +1086,7 @@ export class ProxyService {
             originBodyText,
             combos: c.get('userCombos') ?? [],
             catalogIds,
-            builtinIds: listBuiltinModelPricingRows().map((row) => row.modelId),
+            builtinIds: listOfferedBuiltinModelPricingRows().map((row) => row.modelId),
             allowedModels: proxyApiKeyData.allowed_models,
         });
         const headers = new Headers(response.headers);
@@ -1211,7 +1211,7 @@ export class ProxyService {
             originBodyText,
             combos: c.get('userCombos') ?? [],
             catalogIds,
-            builtinIds: listBuiltinModelPricingRows().map((row) => row.modelId),
+            builtinIds: listOfferedBuiltinModelPricingRows().map((row) => row.modelId),
             allowedModels: proxyApiKeyData.allowed_models,
         });
         return new Response(injected, {
