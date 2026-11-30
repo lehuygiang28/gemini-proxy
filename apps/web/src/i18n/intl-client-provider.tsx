@@ -2,6 +2,7 @@
 
 import type { ComponentProps, ReactNode } from 'react';
 import { NextIntlClientProvider } from 'next-intl';
+import { INTL_TIME_ZONE } from './intl-defaults';
 import { getIntlMessageFallback, onIntlError } from './intl-errors';
 
 type IntlClientProviderProps = {
@@ -15,6 +16,7 @@ export function IntlClientProvider({ locale, messages, children }: IntlClientPro
         <NextIntlClientProvider
             locale={locale}
             messages={messages}
+            timeZone={INTL_TIME_ZONE}
             onError={onIntlError}
             getMessageFallback={getIntlMessageFallback}
         >

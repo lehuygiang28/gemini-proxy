@@ -19,7 +19,7 @@ async function main() {
     try {
         console.log(`=== generateContent ===`);
         const response = await genAi.models.generateContent({
-            model: 'gemini-2.0-flash',
+            model: 'gemini-3.8-flash',
             contents: 'Count from 1 to 10',
         });
         console.log(response);
@@ -29,7 +29,7 @@ async function main() {
     try {
         console.log(`=== streamGenerateContent ===`);
         const response2 = await genAi.models.generateContentStream({
-            model: 'gemini-2.0-flash',
+            model: 'gemini-3.8-flash',
             contents: 'Count from 1 to 10',
         });
         for await (const chunk of response2) {
@@ -58,7 +58,7 @@ async function main() {
         };
 
         const response = await genAi.models.generateContent({
-            model: 'gemini-2.0-flash',
+            model: 'gemini-3.8-flash',
             contents: 'Dim the lights so the room feels cozy and warm.',
             config: {
                 toolConfig: {

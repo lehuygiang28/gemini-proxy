@@ -1,6 +1,6 @@
 /**
  * Standard paid Gemini Developer API rates (USD per 1M tokens).
- * Source: https://ai.google.dev/gemini-api/docs/pricing (copied 2026-08-30).
+ * Source: https://ai.google.dev/gemini-api/docs/pricing (copied 2026-11-29).
  * Snapshot `estimated_cost_usd` at persist — do not reprice historical logs.
  *
  * v1 bills text/image/video *input* + text/thinking *output* only.
@@ -29,7 +29,7 @@ export type GeminiPricingTable = {
     readonly models: Readonly<Record<string, GeminiModelRates>>;
 };
 
-/** 3.6 Flash + 3.7 Flash introductory window on the Developer API. */
+/** 3.6 / 3.7 / 3.8 Flash introductory window on the Developer API. */
 const FLASH_36_37_INTRO_THROUGH = '2026-12-31';
 const FLASH_36_37_INTRO: GeminiTokenRates = {
     inputPerMillion: 0.75,
@@ -42,9 +42,47 @@ const FLASH_36_37_STANDARD: GeminiTokenRates = {
     cachedInputPerMillion: 0.15,
 };
 
+/** Gemini 4 Carbon and Argon step up on 2026-12-01. */
+const GEMINI_4_FRONTIER_INTRO_THROUGH = '2026-11-30';
+const GEMINI_4_FRONTIER_INTRO: GeminiTokenRates = {
+    inputPerMillion: 2,
+    outputPerMillion: 10,
+    cachedInputPerMillion: 0.1,
+};
+const GEMINI_4_FRONTIER_STANDARD: GeminiTokenRates = {
+    inputPerMillion: 4,
+    outputPerMillion: 20,
+    cachedInputPerMillion: 0.2,
+};
+
 export const GEMINI_PRICING: GeminiPricingTable = {
-    asOf: '2026-08-30',
+    asOf: '2026-11-29',
     models: {
+        'gemini-4-carbon': {
+            ...GEMINI_4_FRONTIER_INTRO,
+            introThrough: GEMINI_4_FRONTIER_INTRO_THROUGH,
+            after: GEMINI_4_FRONTIER_STANDARD,
+        },
+        'gemini-4-neon': {
+            inputPerMillion: 3,
+            outputPerMillion: 15,
+            cachedInputPerMillion: 0.15,
+        },
+        'gemini-4-hydrogen': {
+            inputPerMillion: 1.5,
+            outputPerMillion: 7.5,
+            cachedInputPerMillion: 0.075,
+        },
+        'gemini-4-argon': {
+            ...GEMINI_4_FRONTIER_INTRO,
+            introThrough: GEMINI_4_FRONTIER_INTRO_THROUGH,
+            after: GEMINI_4_FRONTIER_STANDARD,
+        },
+        'gemini-3.8-flash': {
+            ...FLASH_36_37_INTRO,
+            introThrough: FLASH_36_37_INTRO_THROUGH,
+            after: FLASH_36_37_STANDARD,
+        },
         'gemini-3.7-flash': {
             ...FLASH_36_37_INTRO,
             introThrough: FLASH_36_37_INTRO_THROUGH,
@@ -211,7 +249,7 @@ export type CustomModelPricingMap = Readonly<Record<string, ModelPricingOverride
 
 /** Pointer aliases → canonical table keys (exact match only). */
 export const GEMINI_MODEL_ALIASES: Readonly<Record<string, string>> = {
-    'gemini-flash-latest': 'gemini-3.7-flash',
+    'gemini-flash-latest': 'gemini-3.8-flash',
     'gemini-flash-lite-latest': 'gemini-3.5-flash-lite',
     'gemini-pro-latest': 'gemini-3.1-pro-preview',
     'gemma-2-2b': 'gemma-2-2b-it',
@@ -233,6 +271,11 @@ export const GEMINI_MODEL_ALIASES: Readonly<Record<string, string>> = {
  * map image/TTS/Live IDs onto a sibling Flash/Pro text row.
  */
 const NON_TEXT_USD_PREFIXES = [
+    'gemini-3.8-flash-tts',
+    'gemini-3.8-flash-lite-tts',
+    'gemini-3.8-live',
+    'gemini-nano-banana',
+    'genie-',
     'gemini-3.5-live-translate',
     'gemini-3.5-transcribe',
     'gemini-omni-',
@@ -370,13 +413,117 @@ function toBuiltinPricingRow(
     };
 }
 
-/** Built-in Gemini + Gemma rows for dashboard display (sorted by model id). */
+/**
+ * Models still offered for new selection, newest first.
+ * Ids absent from this list stay priced for traffic that already names them,
+ * and stay out of pickers, presets, and the injected models list.
+ * Source: https://ai.google.dev/gemini-api/docs/models (2026-11-29).
+ */
+export const GEMINI_OFFERED_MODEL_ORDER = [
+    'gemini-4-carbon',
+    'gemini-4-neon',
+    'gemini-4-hydrogen',
+    'gemini-4-argon',
+    'gemini-3.8-flash',
+    'gemini-3.6-flash',
+    'gemini-3.5-flash-lite',
+    'gemini-3.1-flash-lite',
+    'gemini-3.1-pro-preview',
+    'gemini-3-flash-preview',
+    'gemini-2.5-flash-lite',
+    'gemini-robotics-er-2',
+    'gemma-4-31b-it',
+    'gemma-4-26b-a4b-it',
+    'gemma-3-27b-it',
+    'gemma-3-12b-it',
+    'gemma-3-4b-it',
+    'gemma-3-1b-it',
+    'gemma-3-270m-it',
+    'gemma-3n-e4b-it',
+    'gemma-3n-e2b-it',
+    'gemma-2-27b-it',
+    'gemma-2-9b-it',
+    'gemma-2-2b-it',
+] as const;
+
+const OFFERED_MODEL_RANK = new Map<string, number>(
+    GEMINI_OFFERED_MODEL_ORDER.map((modelId, index) => [modelId, index]),
+);
+
+const OFFERED_MODEL_IDS = new Set<string>(GEMINI_OFFERED_MODEL_ORDER);
+
+/**
+ * Still on https://ai.google.dev/gemini-api/docs/models, but their id starts
+ * with a retired text model (`gemini-2.5-flash`, `gemini-2.5-pro`).
+ */
+const STILL_SERVED_SPECIALIZED_PREFIXES = [
+    'gemini-2.5-flash-native-audio',
+    'gemini-2.5-flash-preview-tts',
+    'gemini-2.5-pro-preview-tts',
+    'gemini-2.5-flash-image',
+];
+
+/**
+ * Shut down on the deprecations page and absent from `GEMINI_PRICING.models`,
+ * so the priced-prefix list cannot see them. `gemini-3.1-flash-lite` stays offered.
+ * `gemini-2.0-flash-live-001` is already covered by the priced `gemini-2.0-flash` prefix.
+ */
+const SHUT_DOWN_MODEL_PREFIXES = [
+    'gemini-3.1-flash-lite-preview',
+    'gemini-3-pro-preview',
+    'gemini-live-2.5-flash-preview',
+];
+
+const UNLISTED_MODEL_PREFIXES = Object.keys(GEMINI_PRICING.models)
+    .filter((modelId) => !OFFERED_MODEL_RANK.has(modelId))
+    .sort((left, right) => right.length - left.length);
+
+function matchesModelPrefix(normalized: string, id: string): boolean {
+    return normalized === id || normalized.startsWith(`${id}-`);
+}
+
+/** True when Google has shut the id down or removed it from new AI Studio selection. */
+export function isUnlistedGeminiModel(model: string): boolean {
+    const normalized = normalizeGeminiModelId(model);
+    if (OFFERED_MODEL_IDS.has(normalized)) {
+        return false;
+    }
+    if (STILL_SERVED_SPECIALIZED_PREFIXES.some((id) => matchesModelPrefix(normalized, id))) {
+        return false;
+    }
+    if (SHUT_DOWN_MODEL_PREFIXES.some((id) => matchesModelPrefix(normalized, id))) {
+        return true;
+    }
+    return UNLISTED_MODEL_PREFIXES.some((id) => matchesModelPrefix(normalized, id));
+}
+
+/** Built-in Gemini + Gemma rows. Offered models come first; retired rows stay at the end. */
 export function listBuiltinModelPricingRows(
     at: Date = new Date(),
 ): readonly BuiltinModelPricingRow[] {
     return Object.entries(GEMINI_PRICING.models)
         .map(([modelId, row]) => toBuiltinPricingRow(modelId, row, at))
-        .sort((a, b) => a.modelId.localeCompare(b.modelId));
+        .sort((left, right) => {
+            const leftRank = OFFERED_MODEL_RANK.get(left.modelId);
+            const rightRank = OFFERED_MODEL_RANK.get(right.modelId);
+            if (leftRank != null && rightRank != null) {
+                return leftRank - rightRank;
+            }
+            if (leftRank != null) {
+                return -1;
+            }
+            if (rightRank != null) {
+                return 1;
+            }
+            return left.modelId.localeCompare(right.modelId);
+        });
+}
+
+/** Picker, preset, and models-list ids. Retired rows stay out. */
+export function listOfferedBuiltinModelPricingRows(
+    at: Date = new Date(),
+): readonly BuiltinModelPricingRow[] {
+    return listBuiltinModelPricingRows(at).filter((row) => OFFERED_MODEL_RANK.has(row.modelId));
 }
 
 /** @deprecated Use {@link listBuiltinModelPricingRows} */

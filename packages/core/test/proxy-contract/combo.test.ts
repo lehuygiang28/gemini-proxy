@@ -200,7 +200,7 @@ describe('proxy contract: model combo', () => {
             models: Array<{ name: string; description?: string }>;
         };
         expect(body.models.some((row) => row.name === 'models/flash-combo')).toBe(true);
-        expect(body.models.some((row) => row.name === 'models/gemini-3.7-flash')).toBe(true);
+        expect(body.models.some((row) => row.name === 'models/gemini-3.7-flash')).toBe(false);
     });
 
     it('rewrites OpenAI body.model to the combo member', async () => {
@@ -365,7 +365,7 @@ describe('proxy contract: model combo', () => {
         expect(
             body.data.some((row) => row.id === 'flash-combo' && row.owned_by === 'gproxy-combo'),
         ).toBe(true);
-        expect(body.data.some((row) => row.id === MEMBER_0)).toBe(true);
+        expect(body.data.some((row) => row.id === MEMBER_0)).toBe(false);
     });
 
     it('serves combos from catalog when no Gemini keys are available', async () => {

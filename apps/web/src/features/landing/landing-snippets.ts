@@ -25,7 +25,7 @@ const ai = new GoogleGenAI({
 });
 
 const response = await ai.models.generateContent({
-    model: 'gemini-3.7-flash',
+    model: 'gemini-3.8-flash',
     contents: 'Hello',
 });
 
@@ -51,7 +51,7 @@ print(response.text)`,
         },
         curl: {
             prismLanguage: 'bash',
-            code: (baseUrl) => `curl "${baseUrl}/models/gemini-3.5-flash:generateContent" \\
+            code: (baseUrl) => `curl "${baseUrl}/models/gemini-3.5-flash-lite:generateContent" \\
   -H "Content-Type: application/json" \\
   -H "x-goog-api-key: $GEMINI_PROXY_API_KEY" \\
   -d '{
@@ -70,7 +70,7 @@ const openai = new OpenAI({
 });
 
 const completion = await openai.chat.completions.create({
-    model: 'gemini-3.7-flash',
+    model: 'gemini-3.8-flash',
     messages: [{ role: 'user', content: 'Hello' }],
 });
 
@@ -97,7 +97,7 @@ print(completion.choices[0].message.content)`,
   -H "Authorization: Bearer $GEMINI_PROXY_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
-    "model": "gemini-3.5-flash",
+    "model": "gemini-3.6-flash",
     "messages": [{"role": "user", "content": "Hello"}]
   }'`,
         },
@@ -114,7 +114,7 @@ const google = createGoogleGenerativeAI({
 });
 
 const { text } = await generateText({
-    model: google('gemini-3.7-flash'),
+    model: google('gemini-3.8-flash'),
     prompt: 'Hello',
 });
 

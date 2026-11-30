@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
     GEMINI_PRICING,
     effectiveTokenRates,
+    isUnlistedGeminiModel,
     listBuiltinGemmaPricingRows,
     listBuiltinModelPricingRows,
+    listOfferedBuiltinModelPricingRows,
     resolveGeminiPricing,
 } from './gemini-pricing';
 import { estimateGeminiCostUsd } from '../utils/cost-estimator';
@@ -43,7 +45,7 @@ describe('resolveGeminiPricing', () => {
 
     it('maps pointer aliases to the current Flash/Pro rows', () => {
         expect(resolveGeminiPricing('gemini-flash-latest', INTRO_DAY)?.modelId).toBe(
-            'gemini-3.7-flash',
+            'gemini-3.8-flash',
         );
         expect(resolveGeminiPricing('gemini-flash-lite-latest')?.modelId).toBe(
             'gemini-3.5-flash-lite',
@@ -137,6 +139,95 @@ describe('resolveGeminiPricing', () => {
         expect(rows.map((r) => r.modelId)).toContain('gemini-3.7-flash');
         expect(rows.map((r) => r.modelId)).toContain('gemma-3-4b-it');
         expect(rows.map((r) => r.modelId)).toContain('gemma-4-26b-a4b-it');
+    });
+
+    it('prices models Google removed from AI Studio so existing traffic still estimates', () => {
+        expect(resolveGeminiPricing('gemini-2.0-flash')?.rates.inputPerMillion).toBe(0.1);
+        expect(resolveGeminiPricing('gemini-2.5-flash')?.rates.outputPerMillion).toBe(2.5);
+        expect(resolveGeminiPricing('gemini-2.5-pro')?.rates.inputPerMillion).toBe(1.25);
+        expect(resolveGeminiPricing('gemini-3.5-flash')?.rates.outputPerMillion).toBe(9);
+        expect(resolveGeminiPricing('gemini-3.7-flash', INTRO_DAY)?.rates.inputPerMillion).toBe(
+            0.75,
+        );
+    });
+
+    it('offers current models first and leaves shut-down ids off the picker list', () => {
+        const offered = listOfferedBuiltinModelPricingRows().map((row) => row.modelId);
+        expect(offered.slice(0, 5)).toEqual([
+            'gemini-4-carbon',
+            'gemini-4-neon',
+            'gemini-4-hydrogen',
+            'gemini-4-argon',
+            'gemini-3.8-flash',
+        ]);
+        expect(offered.indexOf('gemini-3.8-flash')).toBeLessThan(
+            offered.indexOf('gemini-2.5-flash-lite'),
+        );
+        for (const removed of [
+            'gemini-2.0-flash',
+            'gemini-2.0-flash-lite',
+            'gemini-2.5-flash',
+            'gemini-2.5-pro',
+            'gemini-2.5-computer-use',
+            'gemini-3.5-flash',
+            'gemini-3.7-flash',
+            'gemini-robotics-er-1.6',
+        ]) {
+            expect(offered, removed).not.toContain(removed);
+            expect(isUnlistedGeminiModel(removed), removed).toBe(true);
+        }
+        expect(isUnlistedGeminiModel('gemini-2.5-flash-lite')).toBe(false);
+        expect(isUnlistedGeminiModel('gemini-2.0-flash-001')).toBe(true);
+        expect(isUnlistedGeminiModel('gemini-2.5-flash-preview-09-2025')).toBe(true);
+        expect(isUnlistedGeminiModel('gemini-2.5-flash-lite-preview-09-2025')).toBe(true);
+        expect(isUnlistedGeminiModel('gemini-2.5-computer-use-preview-10-2025')).toBe(true);
+        expect(isUnlistedGeminiModel('gemini-2.5-flash-preview-tts')).toBe(false);
+        expect(isUnlistedGeminiModel('gemini-2.5-flash-image')).toBe(false);
+        expect(isUnlistedGeminiModel('gemini-2.5-flash-native-audio-preview-12-2025')).toBe(false);
+        expect(isUnlistedGeminiModel('gemini-2.5-pro-preview-tts')).toBe(false);
+        expect(isUnlistedGeminiModel('gemini-3.1-flash-lite')).toBe(false);
+        expect(isUnlistedGeminiModel('gemini-3.1-flash-lite-preview')).toBe(true);
+        expect(isUnlistedGeminiModel('gemini-3-pro-preview')).toBe(true);
+        expect(isUnlistedGeminiModel('gemini-3-pro-image')).toBe(false);
+        expect(isUnlistedGeminiModel('gemini-live-2.5-flash-preview')).toBe(true);
+        expect(isUnlistedGeminiModel('gemini-2.0-flash-live-001')).toBe(true);
+        expect(isUnlistedGeminiModel('gemini-3.8-live')).toBe(false);
+        expect(isUnlistedGeminiModel('gemini-3.1-flash-live-preview')).toBe(false);
+        expect(listBuiltinModelPricingRows().map((row) => row.modelId)).toContain(
+            'gemini-2.0-flash',
+        );
+    });
+
+    it('prices Gemini 4 and 3.8 Flash from the published schedule', () => {
+        const beforeFrontierStep = new Date('2026-11-30T23:00:00.000Z');
+        expect(resolveGeminiPricing('gemini-4-carbon', beforeFrontierStep)?.rates).toMatchObject({
+            inputPerMillion: 2,
+            outputPerMillion: 10,
+            cachedInputPerMillion: 0.1,
+        });
+        expect(resolveGeminiPricing('gemini-4-argon', FIRST_STANDARD_DAY)?.rates).toMatchObject({
+            inputPerMillion: 4,
+            outputPerMillion: 20,
+            cachedInputPerMillion: 0.2,
+        });
+        expect(resolveGeminiPricing('gemini-4-neon')?.rates).toMatchObject({
+            inputPerMillion: 3,
+            outputPerMillion: 15,
+            cachedInputPerMillion: 0.15,
+        });
+        expect(resolveGeminiPricing('gemini-4-hydrogen')?.rates).toMatchObject({
+            inputPerMillion: 1.5,
+            outputPerMillion: 7.5,
+            cachedInputPerMillion: 0.075,
+        });
+        expect(resolveGeminiPricing('gemini-3.8-flash', INTRO_DAY)?.rates.inputPerMillion).toBe(
+            0.75,
+        );
+        expect(
+            resolveGeminiPricing('gemini-3.8-flash', FIRST_STANDARD_DAY)?.rates.outputPerMillion,
+        ).toBe(7.5);
+        expect(resolveGeminiPricing('gemini-3.8-flash-tts')).toBeNull();
+        expect(resolveGeminiPricing('gemini-3.8-live-extended-thinking')).toBeNull();
     });
 
     it('keeps listBuiltinGemmaPricingRows as a gemma-only filter', () => {

@@ -3,7 +3,7 @@ import { sanitizeProbeErrorMessage } from './sanitize-probe-error';
 
 export const GEMINI_MODEL_PROBE_MESSAGE = 'hi';
 
-export const DEFAULT_GEMINI_PROBE_MODEL = 'gemini-2.0-flash';
+export const DEFAULT_GEMINI_PROBE_MODEL = 'gemini-3.8-flash';
 
 export const GEMINI_MODEL_PROBE_TIMEOUT_MS = 20_000;
 

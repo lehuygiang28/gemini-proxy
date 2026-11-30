@@ -1,7 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
-import { GEMINI_MODEL_PROBE_MESSAGE, probeGeminiModel } from './probe-gemini-model';
+import {
+    DEFAULT_GEMINI_PROBE_MODEL,
+    GEMINI_MODEL_PROBE_MESSAGE,
+    probeGeminiModel,
+} from './probe-gemini-model';
 
 describe('probeGeminiModel', () => {
+    it('defaults the API key probe to a model Google still serves', () => {
+        expect(DEFAULT_GEMINI_PROBE_MODEL).toBe('gemini-3.8-flash');
+    });
+
     it('posts a minimal generateContent request with "hi"', async () => {
         const fetchImpl = vi.fn(async (request: Request) => {
             expect(request.method).toBe('POST');
