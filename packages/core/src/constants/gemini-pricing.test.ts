@@ -189,6 +189,10 @@ describe('resolveGeminiPricing', () => {
         expect(isUnlistedGeminiModel('gemini-3.1-flash-lite-preview')).toBe(true);
         expect(isUnlistedGeminiModel('gemini-3-pro-preview')).toBe(true);
         expect(isUnlistedGeminiModel('gemini-3-pro-image')).toBe(false);
+        expect(isUnlistedGeminiModel('gemini-live-2.5-flash-preview')).toBe(true);
+        expect(isUnlistedGeminiModel('gemini-2.0-flash-live-001')).toBe(true);
+        expect(isUnlistedGeminiModel('gemini-3.8-live')).toBe(false);
+        expect(isUnlistedGeminiModel('gemini-3.1-flash-live-preview')).toBe(false);
         expect(listBuiltinModelPricingRows().map((row) => row.modelId)).toContain(
             'gemini-2.0-flash',
         );

@@ -464,10 +464,15 @@ const STILL_SERVED_SPECIALIZED_PREFIXES = [
 ];
 
 /**
- * Shut down on the models page and absent from `GEMINI_PRICING.models`,
+ * Shut down on the deprecations page and absent from `GEMINI_PRICING.models`,
  * so the priced-prefix list cannot see them. `gemini-3.1-flash-lite` stays offered.
+ * `gemini-2.0-flash-live-001` is already covered by the priced `gemini-2.0-flash` prefix.
  */
-const SHUT_DOWN_MODEL_PREFIXES = ['gemini-3.1-flash-lite-preview', 'gemini-3-pro-preview'];
+const SHUT_DOWN_MODEL_PREFIXES = [
+    'gemini-3.1-flash-lite-preview',
+    'gemini-3-pro-preview',
+    'gemini-live-2.5-flash-preview',
+];
 
 const UNLISTED_MODEL_PREFIXES = Object.keys(GEMINI_PRICING.models)
     .filter((modelId) => !OFFERED_MODEL_RANK.has(modelId))
