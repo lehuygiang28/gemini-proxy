@@ -808,6 +808,27 @@
             "edit": "Edit combo"
         }
     },
+    "modelProbe": {
+        "test": "Test",
+        "success": "OK",
+        "successWithKey": "OK · {key}",
+        "triedKeys": "Tried {count} keys",
+        "failed": "Failed",
+        "inactiveHint": "Tests this key directly. Inactive keys stay out of the proxy pool.",
+        "errors": {
+            "unauthorized": "Sign in required",
+            "invalidJson": "Invalid request body",
+            "invalidBody": "Invalid probe request",
+            "modelRequired": "Model id is required",
+            "noApiKey": "No active API key available",
+            "apiKeyNotFound": "API key not found",
+            "rateLimited": "Too many probes — wait a moment",
+            "networkError": "Network error",
+            "probeFailed": "Probe failed",
+            "invalidGeminiBase": "Invalid Gemini API base URL",
+            "upstreamTimeout": "Timed out waiting for the model"
+        }
+    },
     "picker": {
         "placeholder": "Choose a model",
         "addModel": "Add model",

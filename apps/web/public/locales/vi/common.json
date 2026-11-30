@@ -808,6 +808,27 @@
             "edit": "Sửa combo"
         }
     },
+    "modelProbe": {
+        "test": "Test",
+        "success": "Thành công",
+        "successWithKey": "Thành công · {key}",
+        "triedKeys": "Đã thử {count} khóa",
+        "failed": "Lỗi",
+        "inactiveHint": "Test đúng khóa này. Khóa tắt không nằm trong pool của proxy.",
+        "errors": {
+            "unauthorized": "Cần đăng nhập",
+            "invalidJson": "Body request không hợp lệ",
+            "invalidBody": "Request probe không hợp lệ",
+            "modelRequired": "Cần id model",
+            "noApiKey": "Không có API key đang bật",
+            "apiKeyNotFound": "Không tìm thấy API key",
+            "rateLimited": "Probe quá nhanh — đợi vài giây",
+            "networkError": "Lỗi mạng",
+            "probeFailed": "Probe thất bại",
+            "invalidGeminiBase": "URL Gemini API không hợp lệ",
+            "upstreamTimeout": "Hết thời gian chờ model"
+        }
+    },
     "picker": {
         "placeholder": "Chọn model",
         "addModel": "Thêm model",
